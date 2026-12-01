@@ -19,6 +19,12 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.0-dev.1](https://github.com/perfect-panel/frontend/compare/v1.24.0...v1.25.0-dev.1) (2026-12-01)
+
+### ✨ Features / 新功能
+
+* **admin:** manage and bind listener instances ([37d7759](https://github.com/perfect-panel/frontend/commit/37d7759129b9629752b6dafafc898b6c546bd68d))
+
 ## [1.24.0](https://github.com/perfect-panel/frontend/compare/v1.23.1...v1.24.0) (2026-11-22)
 
 ### ✨ Features / 新功能
