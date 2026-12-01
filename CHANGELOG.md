@@ -19,6 +19,25 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.0](https://github.com/perfect-panel/frontend/compare/v1.24.0...v1.25.0) (2026-12-01)
+
+### ✨ Features / 新功能
+
+* **admin:** manage and bind listener instances ([37d7759](https://github.com/perfect-panel/frontend/commit/37d7759129b9629752b6dafafc898b6c546bd68d))
+
+### 🐛 Bug Fixes / 问题修复
+
+* **user:** preserve pending orders across payment gateway returns ([9883202](https://github.com/perfect-panel/frontend/commit/988320246ccc9804d9f6f8728f2a5f3b288bee55))
+
+### 📚 Documentation / 文档更新
+
+* **api:** sync Swagger from backend ([2d78066](https://github.com/perfect-panel/frontend/commit/2d78066f4a165a8784bd7a8cb251efc6dd1b13d2))
+
+### 🔧 Chores / 其他变更
+
+* **release:** Release 1.25.0-dev.1 / 发布版本 1.25.0-dev.1 [skip ci] ([6b69458](https://github.com/perfect-panel/frontend/commit/6b6945859d3a1fdcb4f2b4939ca75fae27294086))
+* **release:** Release 1.25.0-dev.2 / 发布版本 1.25.0-dev.2 [skip ci] ([c3b076f](https://github.com/perfect-panel/frontend/commit/c3b076f48eebd153d62e6a2b6862649144af9078))
+
 ## [1.25.0-dev.2](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-01)
 
 ### 🐛 Bug Fixes / 问题修复
