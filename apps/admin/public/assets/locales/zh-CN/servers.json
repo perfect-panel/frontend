@@ -1,4 +1,11 @@
 {
+  "listener_api_changed": "后端已不再声明支持监听实例，请重新打开表单以载入当前配置。",
+  "duplicate_listener": "复制监听",
+  "listener_rollback_unavailable": "请为每种协议仅保留原兼容监听，再切回兼容模式。",
+  "listener_duplicate_types": "请先移除重复的协议条目，再关闭监听实例模式。",
+  "listener_mode": "启用监听实例（需先升级节点端）",
+  "add_listener": "添加监听",
+  "remove_listener": "移除监听",
   "actions": {
     "cancel": "取消",
     "save": "保存"

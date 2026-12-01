@@ -137,3 +137,34 @@ describe("NW3 server form", () => {
     expect(preserveUneditableProtocols([], initial)).toEqual([]);
   });
 });
+
+describe("listener identity", () => {
+  it("preserves both instances of one protocol including a disabled one", () => {
+    const a = {
+      ...getProtocolDefaultConfig("vless"),
+      listener_id: "6681a48f-6d42-4b71-93bf-1d2637db9874",
+      port: 443,
+      enable: true,
+      transport: "tcp",
+    };
+    const b = {
+      ...a,
+      listener_id: "d6c98765-a28b-4708-8d40-d86a1c40d916",
+      enable: false,
+      port: 8443,
+      transport: "xhttp",
+      path: "/x",
+    };
+    const rows = parse(getProtocolFormValues([b, a])).protocols.filter(
+      (p) => p.type === "vless"
+    );
+    expect(rows).toMatchObject(
+      [b, a].map(({ listener_id, port, transport, enable }) => ({
+        listener_id,
+        port,
+        transport,
+        enable,
+      }))
+    );
+  });
+});

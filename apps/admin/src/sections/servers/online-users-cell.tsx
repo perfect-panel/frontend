@@ -13,11 +13,12 @@ import { ProTable } from "@workspace/ui/composed/pro-table/pro-table";
 import { getUserSubscribeDetail as getUserSubscribeById } from "@workspace/ui/services/admin/admin";
 import { formatBytes } from "@workspace/ui/utils/formatting";
 import { Users } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IpLink } from "@/components/ip-link";
 import { UserDetail } from "@/sections/user/user-detail";
 import { formatDate } from "@/utils/common";
+import { getListenerChoices } from "@/utils/listeners";
 
 function UserSubscribeInfo({
   subscribeId,
@@ -99,11 +100,21 @@ function UserSubscribeInfo({
 
 export default function OnlineUsersCell({
   status,
+  protocols,
 }: {
   status?: API.ServerStatus;
+  protocols: API.Protocol[];
 }) {
   const { t } = useTranslation("servers");
   const [open, setOpen] = useState(false);
+  const listenerLabels = useMemo(() => {
+    const labels = new Map<string, string>();
+    if (open)
+      for (const choice of getListenerChoices(protocols)) {
+        if (choice.listener_id) labels.set(choice.listener_id, choice.label);
+      }
+    return labels;
+  }, [open, protocols]);
 
   return (
     <Sheet onOpenChange={setOpen} open={open}>
@@ -132,9 +143,14 @@ export default function OnlineUsersCell({
                       {ips.map((item) => (
                         <div
                           className="whitespace-nowrap text-sm"
-                          key={`${item.protocol}-${item.ip}`}
+                          key={`${item.listener_id || item.protocol}-${item.ip}`}
                         >
-                          <Badge>{item.protocol}</Badge>
+                          <Badge title={item.listener_id}>
+                            {item.listener_id
+                              ? listenerLabels.get(item.listener_id) ||
+                                `${item.protocol} · ${item.listener_id}`
+                              : item.protocol}
+                          </Badge>
                           <IpLink className="ml-1 font-medium" ip={item.ip} />
                         </div>
                       ))}

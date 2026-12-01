@@ -57,6 +57,7 @@ const pluginOptions = z
   .nullish();
 
 const common = {
+  listener_id: z.string().optional(),
   ratio: nullableRatio,
   enable: nullableBool,
   port: nullablePort,
@@ -493,6 +494,7 @@ export const protocolApiScheme = z.discriminatedUnion("type", [
 ]);
 
 export const formSchema = z.object({
+  listener_mode: z.boolean().optional(),
   name: z.string().min(1),
   address: z.string().min(1),
   country: z.string().optional(),

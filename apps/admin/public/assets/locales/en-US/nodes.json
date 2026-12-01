@@ -16,6 +16,7 @@
   "enabled": "Enabled",
   "enabled_off": "Disabled",
   "enabled_on": "Enabled",
+  "listener_changed": "Select a listener from the current server configuration.",
   "name": "Name",
   "pageTitle": "Nodes",
   "port": "Port",

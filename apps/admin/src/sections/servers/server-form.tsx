@@ -44,11 +44,12 @@ import { Switch } from "@workspace/ui/components/switch";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
 import { Icon } from "@workspace/ui/composed/icon";
 import { cn } from "@workspace/ui/lib/utils";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useNode } from "@/stores/node";
+import { canonicalListenerType } from "@/utils/listeners";
 import {
   type FieldConfig,
   formSchema,
@@ -56,11 +57,16 @@ import {
   getProtocolDefaultConfig,
   getProtocolFormValues,
   getUneditableProtocols,
-  protocols as PROTOCOLS,
   type ProtocolType,
   preserveUneditableProtocols,
   useProtocolFields,
 } from "./form-schema";
+import {
+  canReturnToLegacy,
+  copyListener,
+  keepListener,
+  listenerRowKey,
+} from "./form-schema/listeners";
 
 function getFieldLabel(field: FieldConfig) {
   return (
@@ -483,9 +489,15 @@ export default function ServerForm(props: {
   title: string;
   loading?: boolean;
   initialValues?: Partial<API.Server>;
+  listenerIdSupported?: boolean;
   onSubmit: (values: Partial<API.Server>) => Promise<boolean> | boolean;
 }) {
-  const { trigger, title, loading, initialValues, onSubmit } = props;
+  const { trigger, title, loading, onSubmit } = props;
+  const [initialValues, setEditSnapshot] = useState(props.initialValues);
+  const listenerIdSupported =
+    props.listenerIdSupported ?? !!props.initialValues?.listener_revision;
+  const nextRowKey = useRef(0);
+  const modeId = useId();
   const { t } = useTranslation("servers");
   const [open, setOpen] = useState(false);
   const [accordionValue, setAccordionValue] = useState("");
@@ -509,24 +521,11 @@ export default function ServerForm(props: {
   });
   const { control } = form;
 
+  const listenerMode = useWatch({ control, name: "listener_mode" });
   const protocolsValues = useWatch({ control, name: "protocols" });
 
-  useEffect(() => {
-    if (initialValues) {
-      form.reset({
-        name: "",
-        address: "",
-        country: "",
-        city: "",
-        ...initialValues,
-        protocols: getProtocolFormValues(initialValues.protocols),
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialValues]);
-
   function validateEnabledProtocols(values: Record<string, any>) {
-    let firstInvalidProtocol: ProtocolType | undefined;
+    let firstInvalidProtocol: string | undefined;
 
     for (const [index, protocol] of (values?.protocols || []).entries()) {
       if (!protocol?.enable) continue;
@@ -561,7 +560,7 @@ export default function ServerForm(props: {
                 }
               ),
             });
-            firstInvalidProtocol ??= protocolType;
+            firstInvalidProtocol ??= listenerRowKey(protocolsValues[index]);
           }
           continue;
         }
@@ -580,7 +579,7 @@ export default function ServerForm(props: {
                 { field: field.label }
               ),
             });
-            firstInvalidProtocol ??= protocolType;
+            firstInvalidProtocol ??= listenerRowKey(protocolsValues[index]);
           }
           continue;
         }
@@ -597,7 +596,7 @@ export default function ServerForm(props: {
               field: field.label,
             }),
           });
-          firstInvalidProtocol ??= protocolType;
+          firstInvalidProtocol ??= listenerRowKey(protocolsValues[index]);
         }
       }
     }
@@ -613,12 +612,32 @@ export default function ServerForm(props: {
   async function handleSubmit(values: Record<string, any>) {
     form.clearErrors();
 
+    if (
+      !listenerIdSupported &&
+      (listenerMode || initialValues?.listener_revision)
+    ) {
+      toast.error(
+        t(
+          "listener_api_changed",
+          "The server no longer advertises listener IDs. Reopen the form with the current configuration."
+        )
+      );
+      return;
+    }
+
     if (!validateEnabledProtocols(values)) {
       return;
     }
 
     const filteredProtocols = (values?.protocols || [])
-      .filter((protocol: any) => protocol?.enable)
+      .filter((row: Record<string, any>, i: number) =>
+        keepListener(
+          row,
+          protocolsValues[i],
+          !!listenerMode && !initialValues?.listener_mode,
+          initialValues?.protocols || []
+        )
+      )
       .map((protocol: any) => {
         const protocolType = protocol.type as ProtocolType;
         const fields = PROTOCOL_FIELDS[protocolType] || [];
@@ -653,15 +672,22 @@ export default function ServerForm(props: {
         return normalized;
       });
 
+    const protocols = preserveUneditableProtocols(
+      filteredProtocols,
+      initialValues?.protocols
+    ) as API.Protocol[];
+    if (!(listenerMode || validateLegacyRows(protocols))) return;
     const result = {
+      ...(listenerIdSupported && { listener_mode: !!listenerMode }),
+      ...(listenerIdSupported &&
+        initialValues?.id && {
+          listener_revision: initialValues.listener_revision || 0,
+        }),
       name: values.name,
       country: values.country,
       city: values.city,
       address: values.address,
-      protocols: preserveUneditableProtocols(
-        filteredProtocols,
-        initialValues?.protocols
-      ) as API.Protocol[],
+      protocols,
     };
 
     const ok = await onSubmit(result);
@@ -671,15 +697,70 @@ export default function ServerForm(props: {
     }
   }
 
+  function addListener(row: Record<string, any>) {
+    const key = `draft-${nextRowKey.current++}`;
+    form.setValue("protocols", [
+      ...protocolsValues,
+      { ...row, enable: true, _key: key },
+    ]);
+    setAccordionValue(key);
+  }
+
+  function validateLegacyRows(rows: Record<string, any>[]) {
+    if (
+      initialValues?.listener_mode &&
+      !canReturnToLegacy(rows, initialValues.protocols || [])
+    ) {
+      toast.error(
+        t(
+          "listener_rollback_unavailable",
+          "Keep only the original listener for each protocol before returning to compatibility mode."
+        )
+      );
+      return false;
+    }
+    if (
+      new Set(rows.map((row) => canonicalListenerType(row.type))).size !==
+      rows.length
+    ) {
+      toast.error(
+        t(
+          "listener_duplicate_types",
+          "Remove duplicate protocol entries before turning off listener IDs."
+        )
+      );
+      return false;
+    }
+    return true;
+  }
+
+  function changeListenerMode(checked: boolean) {
+    if (!checked) {
+      const retained = protocolsValues.filter((row: Record<string, any>) =>
+        keepListener(row, row, false, [])
+      );
+      if (
+        !validateLegacyRows(
+          preserveUneditableProtocols(retained, initialValues?.protocols)
+        )
+      )
+        return;
+    }
+    form.setValue("listener_mode", checked);
+  }
+
   function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen && !initialValues) {
-      const full = PROTOCOLS.map((type) => getProtocolDefaultConfig(type));
+    if (nextOpen) {
+      const snapshot = props.initialValues;
+      setEditSnapshot(snapshot);
+      setAccordionValue("");
       form.reset({
         name: "",
         address: "",
         country: "",
         city: "",
-        protocols: full,
+        ...snapshot,
+        protocols: getProtocolFormValues(snapshot?.protocols),
       });
     }
     setOpen(nextOpen);
@@ -798,6 +879,19 @@ export default function ServerForm(props: {
                   )}
                 </p>
               )}
+              {listenerIdSupported && (
+                <label className="flex items-center gap-2" htmlFor={modeId}>
+                  <Switch
+                    checked={!!listenerMode}
+                    id={modeId}
+                    onCheckedChange={changeListenerMode}
+                  />
+                  {t(
+                    "listener_mode",
+                    "Use listener IDs (requires updated node software)"
+                  )}
+                </label>
+              )}
               <Accordion
                 className="w-full space-y-3"
                 collapsible
@@ -805,169 +899,224 @@ export default function ServerForm(props: {
                 type="single"
                 value={accordionValue}
               >
-                {PROTOCOLS.map((type) => {
-                  const i = Math.max(0, PROTOCOLS.indexOf(type));
-                  const current = (protocolsValues[i] || {}) as Record<
-                    string,
-                    any
-                  >;
-                  const isEnabled = current?.enable;
-                  const fields = PROTOCOL_FIELDS[type] || [];
-                  return (
-                    <AccordionItem
-                      className="mb-2 rounded-lg border"
-                      key={type}
-                      value={type}
-                    >
-                      <div className="flex items-center pr-4">
-                        <div className="min-w-0 flex-1">
-                          <AccordionTrigger className="px-4 py-3 hover:no-underline">
-                            <div className="flex w-full items-center justify-between">
-                              <div className="flex flex-col items-start gap-1">
-                                <div className="flex items-center gap-1">
-                                  <span className="font-medium capitalize">
-                                    {type}
-                                  </span>
-                                  {current.transport && (
-                                    <Badge
-                                      className="text-xs"
-                                      variant="secondary"
-                                    >
-                                      {current.transport.toUpperCase()}
-                                    </Badge>
-                                  )}
-                                  {current.security &&
-                                    current.security !== "none" && (
+                {(protocolsValues || []).map(
+                  (current: Record<string, any>, i: number) => {
+                    const type = current.type as ProtocolType;
+                    const rowKey = listenerRowKey(current);
+                    const referenced =
+                      !!initialValues?.id &&
+                      !current._key &&
+                      (current.listener_id ||
+                        !initialValues.listener_revision) &&
+                      isProtocolUsedInNodes(
+                        initialValues.id,
+                        type,
+                        current.listener_id
+                      );
+                    const isEnabled = current?.enable;
+                    const fields = PROTOCOL_FIELDS[type] || [];
+                    return (
+                      <AccordionItem
+                        className="mb-2 rounded-lg border"
+                        key={rowKey}
+                        value={rowKey}
+                      >
+                        <div className="flex items-center pr-4">
+                          <div className="min-w-0 flex-1">
+                            <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                              <div className="flex w-full items-center justify-between">
+                                <div className="flex flex-col items-start gap-1">
+                                  <div className="flex items-center gap-1">
+                                    <span className="font-medium capitalize">
+                                      {type}
+                                    </span>
+                                    {current.transport && (
                                       <Badge
                                         className="text-xs"
-                                        variant="outline"
+                                        variant="secondary"
                                       >
-                                        {current.security.toUpperCase()}
+                                        {current.transport.toUpperCase()}
                                       </Badge>
                                     )}
-                                  {current.port && (
-                                    <Badge className="text-xs">
-                                      {current.port}
-                                    </Badge>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <span
-                                    className={cn(
-                                      "text-xs",
-                                      isEnabled
-                                        ? "text-green-500"
-                                        : "text-muted-foreground"
+                                    {current.security &&
+                                      current.security !== "none" && (
+                                        <Badge
+                                          className="text-xs"
+                                          variant="outline"
+                                        >
+                                          {current.security.toUpperCase()}
+                                        </Badge>
+                                      )}
+                                    {current.port && (
+                                      <Badge className="text-xs">
+                                        {current.port}
+                                      </Badge>
                                     )}
-                                  >
-                                    {isEnabled
-                                      ? t("enabled", "Enabled")
-                                      : t("disabled", "Disabled")}
-                                  </span>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <span
+                                      className={cn(
+                                        "text-xs",
+                                        isEnabled
+                                          ? "text-green-500"
+                                          : "text-muted-foreground"
+                                      )}
+                                    >
+                                      {isEnabled
+                                        ? t("enabled", "Enabled")
+                                        : t("disabled", "Disabled")}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </AccordionTrigger>
-                        </div>
-                        <Switch
-                          aria-label={t(
-                            "protocol_enabled",
-                            "Enable {{protocol}}",
-                            { protocol: type }
-                          )}
-                          checked={!!isEnabled}
-                          className="mr-2"
-                          disabled={Boolean(
-                            initialValues?.id &&
-                              isProtocolUsedInNodes(
-                                initialValues?.id || 0,
-                                type
-                              ) &&
-                              isEnabled
-                          )}
-                          onCheckedChange={(checked) => {
-                            form.setValue(`protocols.${i}.enable`, checked);
-                            if (checked) {
-                              setAccordionValue(type);
-                              return;
-                            }
+                            </AccordionTrigger>
+                          </div>
+                          {listenerIdSupported &&
+                            listenerMode &&
+                            (!initialValues?.id ||
+                              initialValues.listener_mode) && (
+                              <Button
+                                onClick={() =>
+                                  addListener(getProtocolDefaultConfig(type))
+                                }
+                                type="button"
+                                variant="ghost"
+                              >
+                                {t("add_listener", "Add listener")}
+                              </Button>
+                            )}
+                          {listenerIdSupported &&
+                            listenerMode &&
+                            (!initialValues?.id ||
+                              initialValues.listener_mode) &&
+                            (current.listener_id || isEnabled) && (
+                              <Button
+                                onClick={() =>
+                                  addListener(copyListener(current))
+                                }
+                                type="button"
+                                variant="ghost"
+                              >
+                                {t("duplicate_listener", "Duplicate listener")}
+                              </Button>
+                            )}
+                          {listenerIdSupported &&
+                            listenerMode &&
+                            (current.listener_id || current._key) && (
+                              <Button
+                                disabled={!!referenced}
+                                onClick={() => {
+                                  const rows = protocolsValues.filter(
+                                    (_: unknown, j: number) => j !== i
+                                  );
+                                  if (
+                                    !rows.some(
+                                      (p: Record<string, any>) =>
+                                        p.type === type
+                                    )
+                                  )
+                                    rows.push(getProtocolDefaultConfig(type));
+                                  form.setValue("protocols", rows);
+                                }}
+                                type="button"
+                                variant="ghost"
+                              >
+                                {t("remove_listener", "Remove listener")}
+                              </Button>
+                            )}
+                          <Switch
+                            aria-label={t(
+                              "protocol_enabled",
+                              "Enable {{protocol}}",
+                              { protocol: type }
+                            )}
+                            checked={!!isEnabled}
+                            className="mr-2"
+                            disabled={!!referenced && isEnabled}
+                            onCheckedChange={(checked) => {
+                              form.setValue(`protocols.${i}.enable`, checked);
+                              if (checked) {
+                                setAccordionValue(rowKey);
+                                return;
+                              }
 
-                            if (accordionValue === type) {
-                              setAccordionValue("");
-                            }
-                            form.clearErrors(`protocols.${i}` as any);
-                          }}
-                        />
-                      </div>
-                      <AccordionContent className="px-4 pt-0 pb-4">
-                        <div className="-mx-4 space-y-4 rounded-b-lg border-t px-4 pt-4">
-                          {type === "nowhere" && (
-                            <p className="text-muted-foreground text-xs">
-                              {t(
-                                "nowhere_description",
-                                "NW3 · TLS 1.3 · ALPN nw3. Use an NW3 client with the same Morph setting."
-                              )}
-                            </p>
-                          )}
-                          {renderGroupCard(
-                            t("basic", "Basic Configuration"),
-                            fields,
-                            "basic",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
-                          {renderGroupCard(
-                            t("obfs", "Obfuscation"),
-                            fields,
-                            "obfs",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
-                          {renderGroupCard(
-                            t("transport", "Transport"),
-                            fields,
-                            "transport",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
-                          {renderGroupCard(
-                            t("security", "Security"),
-                            fields,
-                            "security",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
-                          {renderGroupCard(
-                            t("reality", "Reality"),
-                            fields,
-                            "reality",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
-                          {renderGroupCard(
-                            t("encryption", "Encryption"),
-                            fields,
-                            "encryption",
-                            control,
-                            form,
-                            i,
-                            current
-                          )}
+                              if (accordionValue === rowKey) {
+                                setAccordionValue("");
+                              }
+                              form.clearErrors(`protocols.${i}` as any);
+                            }}
+                          />
                         </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  );
-                })}
+                        <AccordionContent className="px-4 pt-0 pb-4">
+                          <div className="-mx-4 space-y-4 rounded-b-lg border-t px-4 pt-4">
+                            {type === "nowhere" && (
+                              <p className="text-muted-foreground text-xs">
+                                {t(
+                                  "nowhere_description",
+                                  "NW3 · TLS 1.3 · ALPN nw3. Use an NW3 client with the same Morph setting."
+                                )}
+                              </p>
+                            )}
+                            {renderGroupCard(
+                              t("basic", "Basic Configuration"),
+                              fields,
+                              "basic",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                            {renderGroupCard(
+                              t("obfs", "Obfuscation"),
+                              fields,
+                              "obfs",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                            {renderGroupCard(
+                              t("transport", "Transport"),
+                              fields,
+                              "transport",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                            {renderGroupCard(
+                              t("security", "Security"),
+                              fields,
+                              "security",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                            {renderGroupCard(
+                              t("reality", "Reality"),
+                              fields,
+                              "reality",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                            {renderGroupCard(
+                              t("encryption", "Encryption"),
+                              fields,
+                              "encryption",
+                              control,
+                              form,
+                              i,
+                              current
+                            )}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  }
+                )}
               </Accordion>
             </form>
           </Form>

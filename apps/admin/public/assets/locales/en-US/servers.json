@@ -1,4 +1,11 @@
 {
+  "listener_api_changed": "The server no longer advertises listener IDs. Reopen the form with the current configuration.",
+  "duplicate_listener": "Duplicate listener",
+  "listener_rollback_unavailable": "Keep only the original listener for each protocol before returning to compatibility mode.",
+  "listener_duplicate_types": "Remove duplicate protocol entries before turning off listener IDs.",
+  "listener_mode": "Use listener IDs (requires updated node software)",
+  "add_listener": "Add listener",
+  "remove_listener": "Remove listener",
   "actions": {
     "cancel": "Cancel",
     "save": "Save"

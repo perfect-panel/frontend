@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { useNode } from "@/stores/node";
 import { useServer } from "@/stores/server";
+import { canonicalListenerType } from "@/utils/listeners";
 import type { ProtocolType } from "../servers/form-schema/types";
 
 export type ProtocolName = ProtocolType | "hysteria" | "http" | "socks";
@@ -45,7 +46,12 @@ const buildSchema = (t: TFunction) =>
       .number({ message: t("errors.serverRequired", "Please select a server") })
       .int()
       .gt(0, t("errors.serverRequired", "Please select a server"))
-      .optional(),
+      .optional()
+      .refine(
+        (value) => value !== undefined,
+        t("errors.serverRequired", "Please select a server")
+      ),
+    listener_id: z.string().optional(),
     protocol: z
       .string()
       .min(1, t("errors.protocolRequired", "Please select a protocol")),
@@ -118,7 +124,8 @@ export default function NodeForm(props: {
 
   const existingTags: string[] = tags || [];
 
-  const availableProtocols = getAvailableProtocols(serverId);
+  const listenerId = form.watch("listener_id");
+  const availableProtocols = getAvailableProtocols(serverId, listenerId);
 
   useEffect(() => {
     if (initialValues) {
@@ -138,6 +145,8 @@ export default function NodeForm(props: {
   function handleServerChange(nextId?: number | null) {
     const id = nextId ?? undefined;
     form.setValue("server_id", id);
+    form.setValue("listener_id", undefined);
+    form.setValue("protocol", "");
 
     if (!id) {
       setAutoFilledFields(new Set());
@@ -165,12 +174,17 @@ export default function NodeForm(props: {
     }
 
     const protocols = getAvailableProtocols(id);
-    const firstProtocol = protocols[0];
+    const requireSelection =
+      selectedServer.listener_mode && protocols.length > 1;
+    const firstProtocol = requireSelection ? undefined : protocols[0];
+    if (!firstProtocol && autoFilledFields.has("port"))
+      form.setValue("port", 0);
 
     if (
       firstProtocol &&
       (!currentValues.protocol || autoFilledFields.has("protocol"))
     ) {
+      form.setValue("listener_id", firstProtocol.listener_id);
       form.setValue("protocol", firstProtocol.protocol, { shouldDirty: false });
       fieldsToFill.push("protocol");
 
@@ -196,8 +210,12 @@ export default function NodeForm(props: {
     removeAutoFilledField(fieldName);
   };
 
-  function handleProtocolChange(nextProto?: ProtocolName | null) {
-    const protocol = (nextProto || "") as ProtocolName | "";
+  function handleProtocolChange(nextProto?: string | null) {
+    const selected = availableProtocols.find(
+      (p) => (p.listener_id || p.protocol) === nextProto
+    );
+    form.setValue("listener_id", selected?.listener_id);
+    const protocol = (selected?.protocol || "") as ProtocolName | "";
     form.setValue("protocol", protocol);
 
     if (!(protocol && serverId)) {
@@ -211,9 +229,7 @@ export default function NodeForm(props: {
     removeAutoFilledField("protocol");
 
     if (!currentValues.port || currentValues.port === 0 || isPortAutoFilled) {
-      const protocolData = availableProtocols.find(
-        (p) => p.protocol === protocol
-      );
+      const protocolData = selected;
 
       if (protocolData) {
         const port = protocolData.port || 0;
@@ -224,6 +240,33 @@ export default function NodeForm(props: {
   }
 
   async function handleSubmit(values: NodeFormValues) {
+    const selectedServer = servers.find((s) => s.id === values.server_id);
+    if (values.listener_id || selectedServer?.listener_mode) {
+      const bound =
+        initialValues?.server_id === values.server_id
+          ? initialValues?.listener_id
+          : undefined;
+      const choices = getAvailableProtocols(values.server_id, bound);
+      if (
+        !(
+          values.listener_id &&
+          choices.some(
+            (p) =>
+              p.listener_id === values.listener_id &&
+              canonicalListenerType(p.protocol) ===
+                canonicalListenerType(values.protocol)
+          )
+        )
+      ) {
+        form.setError("protocol", {
+          message: t(
+            "listener_changed",
+            "Select a listener from the current server configuration."
+          ),
+        });
+        return;
+      }
+    }
     const result = await onSubmit(values);
     if (result) {
       setOpen(false);
@@ -288,15 +331,13 @@ export default function NodeForm(props: {
                     <FormLabel>{t("protocol", "Protocol")}</FormLabel>
                     <FormControl>
                       <Combobox<string, false>
-                        onChange={(v) =>
-                          handleProtocolChange((v as ProtocolName) || null)
-                        }
+                        onChange={(v) => handleProtocolChange(v || null)}
                         options={availableProtocols.map((p) => ({
-                          value: p.protocol,
-                          label: `${p.protocol}${p.port ? ` (${p.port})` : ""}`,
+                          value: p.listener_id || p.protocol,
+                          label: p.label,
                         }))}
                         placeholder={t("select_protocol", "Select protocol…")}
-                        value={field.value}
+                        value={listenerId || field.value}
                       />
                     </FormControl>
                     <FormMessage />

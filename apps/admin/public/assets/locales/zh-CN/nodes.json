@@ -16,6 +16,7 @@
   "enabled": "已启用",
   "enabled_off": "已禁用",
   "enabled_on": "已启用",
+  "listener_changed": "请从服务器的当前配置中选择监听实例。",
   "name": "名称",
   "pageTitle": "节点",
   "port": "端口",

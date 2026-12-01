@@ -173,7 +173,7 @@ export default function Nodes() {
           id: "protocol",
           header: ` ${t("protocol", "Protocol")}:${t("port", "Port")}`,
           cell: ({ row }) =>
-            `${row.original.protocol}:${getProtocolPort(row.original.server_id, row.original.protocol)}`,
+            `${row.original.protocol}:${getProtocolPort(row.original.server_id, row.original.protocol, row.original.listener_id)}`,
         },
         {
           accessorKey: "tags",
@@ -203,6 +203,7 @@ export default function Nodes() {
                   name: values.name,
                   server_id: Number(values.server_id!),
                   protocol: values.protocol,
+                  listener_id: values.listener_id,
                   address: values.address,
                   port: Number(values.port!),
                   tags: values.tags || [],

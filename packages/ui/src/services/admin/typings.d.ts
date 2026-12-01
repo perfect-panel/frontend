@@ -198,6 +198,7 @@ the additional addresses included. */
   };
 
   type CreateNodeRequest = {
+    listener_id?: string;
     address?: string;
     enabled?: boolean;
     name?: string;
@@ -255,6 +256,7 @@ reset (type 3) order applies to; required for those types. */
   };
 
   type CreateServerRequest = {
+    listener_mode?: boolean;
     address?: string;
     city?: string;
     country?: string;
@@ -479,6 +481,7 @@ subscription URL does not carry them, in query-string form such as
   };
 
   type FilterServerListResponse = {
+    listener_id_supported?: boolean;
     list: Server[];
     total: number;
   };
@@ -1106,6 +1109,7 @@ subscription URL does not carry them, in query-string form such as
   };
 
   type Node = {
+    listener_id?: string;
     address: string;
     created_at: number;
     enabled: boolean;
@@ -1311,6 +1315,8 @@ it was recorded. */
   };
 
   type Protocol = {
+    certificate_slot?: string;
+    listener_id?: string;
     /** Listener compatibility: whether to accept the PROXY protocol; node inbounds do not all enable it yet. */
     accept_proxy_protocol: boolean;
     /** TLS client compatibility: allows skipping certificate verification; inbound configurations usually ignore it, and it is not a server certificate setting. */
@@ -1584,6 +1590,8 @@ it was recorded. */
   };
 
   type Server = {
+    listener_mode?: boolean;
+    listener_revision?: number;
     address: string;
     city: string;
     country: string;
@@ -1616,6 +1624,7 @@ it was recorded. */
   };
 
   type ServerOnlineIP = {
+    listener_id?: string;
     ip: string;
     protocol: string;
   };
@@ -1953,6 +1962,7 @@ it was recorded. */
   };
 
   type UpdateNodeRequest = {
+    listener_id?: string;
     address?: string;
     enabled?: boolean;
     id?: number;
@@ -1998,6 +2008,8 @@ it was recorded. */
   };
 
   type UpdateServerRequest = {
+    listener_mode?: boolean;
+    listener_revision?: number;
     address?: string;
     city?: string;
     country?: string;

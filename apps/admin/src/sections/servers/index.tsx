@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { useNode } from "@/stores/node";
 import { useServer } from "@/stores/server";
 import DynamicMultiplier from "./dynamic-multiplier";
+import { copyListener } from "./form-schema/listeners";
 import OnlineUsersCell from "./online-users-cell";
 import ServerConfig from "./server-config";
 import ServerForm from "./server-form";
@@ -94,6 +95,7 @@ function ServerMoreActions({
   server,
   loading,
   referencedByNodes,
+  listenerIdSupported,
   onEdit,
   onCopy,
   onDelete,
@@ -101,6 +103,7 @@ function ServerMoreActions({
   server: API.Server;
   loading: boolean;
   referencedByNodes: boolean;
+  listenerIdSupported: boolean;
   onEdit: (values: Partial<API.Server>) => Promise<boolean>;
   onCopy: () => Promise<void>;
   onDelete: () => Promise<void>;
@@ -162,6 +165,7 @@ function ServerMoreActions({
 
       <ServerForm
         initialValues={server}
+        listenerIdSupported={listenerIdSupported}
         loading={loading}
         onSubmit={onEdit}
         title={t("drawerEditTitle", "Edit Server")}
@@ -189,10 +193,11 @@ function ServerMoreActions({
 
 export default function Servers() {
   const { t } = useTranslation("servers");
-  const { isServerReferencedByNodes } = useNode();
+  const { isServerReferencedByNodes, fetchNodes } = useNode();
   const { fetchServers } = useServer();
 
   const [loading, setLoading] = useState(false);
+  const [listenerIdSupported, setListenerIdSupported] = useState(false);
   const ref = useRef<ProTableActions>(null);
 
   async function copyServer(row: API.Server) {
@@ -205,14 +210,17 @@ export default function Servers() {
       status: _status,
       ...others
     } = row as Record<string, unknown>;
-    const body: API.CreateServerRequest = {
-      name: others.name as string,
-      country: others.country as string,
-      city: others.city as string,
-      address: others.address as string,
-      protocols: (others.protocols as API.Protocol[]) || [],
-    };
     try {
+      const body: API.CreateServerRequest = {
+        name: others.name as string,
+        country: others.country as string,
+        city: others.city as string,
+        address: others.address as string,
+        ...((listenerIdSupported || row.listener_revision) && {
+          listener_mode: !!row.listener_mode,
+        }),
+        protocols: (row.protocols || []).map(copyListener),
+      };
       const [createResp, configResp] = await Promise.all([
         createServer(body),
         getServerNodeConfig({ server_id: row.id }),
@@ -258,6 +266,9 @@ export default function Servers() {
             <ServerNodeConfig key="node-config" server={row} />,
             <ServerMoreActions
               key="more"
+              listenerIdSupported={
+                listenerIdSupported || !!row.listener_revision
+              }
               loading={loading}
               onCopy={() => copyServer(row)}
               onDelete={async () => {
@@ -278,10 +289,17 @@ export default function Servers() {
                   });
                   toast.success(t("updated", "Updated"));
                   ref.current?.refresh();
-                  fetchServers();
+                  await Promise.all([fetchServers(), fetchNodes()]);
                   setLoading(false);
                   return true;
-                } catch {
+                } catch (error) {
+                  if (
+                    (error as { response?: { status?: number } })?.response
+                      ?.status === 409
+                  ) {
+                    ref.current?.refresh();
+                    await Promise.all([fetchServers(), fetchNodes()]);
+                  }
                   setLoading(false);
                   return false;
                 }
@@ -350,13 +368,23 @@ export default function Servers() {
               if (!list.length) return "—";
               return (
                 <div className="flex flex-col gap-1">
-                  {list.map((p, idx) => {
+                  {list.map((p) => {
                     const ratio = Number(p.ratio ?? 1) || 1;
                     return (
-                      <div className="flex items-center gap-2" key={idx}>
+                      <div
+                        className="flex items-center gap-2"
+                        key={p.listener_id || p.type}
+                      >
                         <Badge variant="outline">{ratio.toFixed(2)}x</Badge>
                         <Badge variant="secondary">{p.type}</Badge>
                         <Badge variant="secondary">{p.port}</Badge>
+                        {p.listener_id && (
+                          <span className="text-muted-foreground text-xs">
+                            {[p.transport, p.path || p.service_name]
+                              .filter(Boolean)
+                              .join(" ")}
+                          </span>
+                        )}
                       </div>
                     );
                   })}
@@ -418,6 +446,7 @@ export default function Servers() {
             header: t("onlineUsers", "Online Users"),
             cell: ({ row }) => (
               <OnlineUsersCell
+                protocols={row.original.protocols}
                 status={row.original.status as API.ServerStatus}
               />
             ),
@@ -428,6 +457,7 @@ export default function Servers() {
           toolbar: (
             <div className="flex gap-2">
               <ServerForm
+                listenerIdSupported={listenerIdSupported}
                 loading={loading}
                 onSubmit={async (values) => {
                   setLoading(true);
@@ -494,6 +524,10 @@ export default function Servers() {
             search: filter?.search || undefined,
           });
           const list = (data?.data?.list || []) as API.Server[];
+          setListenerIdSupported(
+            data?.data?.listener_id_supported === true ||
+              list.some((row) => (row.listener_revision || 0) > 0)
+          );
           const total = (data?.data?.total ?? list.length) as number;
           return { list, total };
         }}

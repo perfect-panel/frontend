@@ -1,5 +1,10 @@
 import { getServerList as filterServerList } from "@workspace/ui/services/admin/admin";
 import { create } from "zustand";
+import {
+  canonicalListenerType,
+  getListenerChoices,
+  type ListenerChoice,
+} from "@/utils/listeners";
 import { fetchAllPaginated } from "./pagination";
 
 interface ServerState {
@@ -18,10 +23,15 @@ interface ServerState {
   getServerName: (serverId?: number) => string;
   getServerAddress: (serverId?: number) => string;
   getServerEnabledProtocols: (serverId: number) => API.Protocol[];
-  getProtocolPort: (serverId?: number, protocol?: string) => string;
+  getProtocolPort: (
+    serverId?: number,
+    protocol?: string,
+    listenerId?: string
+  ) => string;
   getAvailableProtocols: (
-    serverId?: number
-  ) => Array<{ protocol: string; port: number }>;
+    serverId?: number,
+    bound?: string
+  ) => ListenerChoice[];
 }
 
 export const useServerStore = create<ServerState>((set, get) => ({
@@ -70,22 +80,27 @@ export const useServerStore = create<ServerState>((set, get) => ({
     return server?.protocols?.filter((p) => p.enable) || [];
   },
 
-  getProtocolPort: (serverId?: number, protocol?: string) => {
+  getProtocolPort: (
+    serverId?: number,
+    protocol?: string,
+    listenerId?: string
+  ) => {
     if (!(serverId && protocol)) return "—";
-    const enabledProtocols = get().getServerEnabledProtocols(serverId);
-    const protocolConfig = enabledProtocols.find((p) => p.type === protocol);
-    return protocolConfig?.port ? String(protocolConfig.port) : "—";
+    const matches = (get().getServerById(serverId)?.protocols || []).filter(
+      (p) =>
+        canonicalListenerType(p.type) === canonicalListenerType(protocol) &&
+        (!listenerId || p.listener_id === listenerId)
+    );
+    return matches.length === 1 && matches[0]?.port
+      ? String(matches[0].port)
+      : "—";
   },
 
-  getAvailableProtocols: (serverId?: number) => {
-    if (!serverId) return [];
-    return get()
-      .getServerEnabledProtocols(serverId)
-      .map((p) => ({
-        protocol: p.type,
-        port: p.port,
-      }));
-  },
+  getAvailableProtocols: (serverId?: number, bound?: string) =>
+    getListenerChoices(
+      get().getServerById(serverId || 0)?.protocols || [],
+      bound
+    ),
 }));
 
 export const useServer = () => {
