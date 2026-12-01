@@ -27,6 +27,12 @@ import reportWebVitals from "./reportWebVitals.ts";
 import { fetchInitialConfig } from "./utils/bootstrap.ts";
 // Common utilities
 import { Logout } from "./utils/common.ts";
+import { restorePaymentPage } from "./utils/payment-return.ts";
+
+const paymentPage = restorePaymentPage(window.location.href);
+if (paymentPage) {
+  window.history.replaceState(window.history.state, "", paymentPage);
+}
 
 initializeI18n({
   supportedLngs,

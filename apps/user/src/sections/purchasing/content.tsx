@@ -94,14 +94,18 @@ export default function Content({
     startTransition(async () => {
       try {
         const { data } = await purchase(params);
-        const { order_no } = data.data!;
+        const { order_no, checkout_token } = data.data!;
         if (order_no) {
           localStorage.setItem(
             order_no,
-            JSON.stringify({
-              auth_type: params.auth_type,
-              identifier: params.identifier,
-            })
+            JSON.stringify(
+              checkout_token
+                ? { checkout_token }
+                : {
+                    auth_type: params.auth_type,
+                    identifier: params.identifier,
+                  }
+            )
           );
           navigate({ to: "/purchasing/order", search: { order_no } });
         }
