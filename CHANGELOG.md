@@ -19,6 +19,12 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.1](https://github.com/perfect-panel/frontend/compare/v1.25.0...v1.25.1) (2026-12-01)
+
+### 🐛 Bug Fixes / 问题修复
+
+* **release:** rebuild web archives when the version changes ([5a3bb7c](https://github.com/perfect-panel/frontend/commit/5a3bb7c10b66aa6911685354a487a05ce3b0f968))
+
 ## [1.25.0](https://github.com/perfect-panel/frontend/compare/v1.24.0...v1.25.0) (2026-12-01)
 
 ### ✨ Features / 新功能
