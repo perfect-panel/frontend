@@ -8033,6 +8033,9 @@
                 "enabled": {
                     "type": "boolean"
                 },
+                "listener_id": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -8225,6 +8228,9 @@
                 },
                 "country": {
                     "type": "string"
+                },
+                "listener_mode": {
+                    "type": "boolean"
                 },
                 "name": {
                     "type": "string"
@@ -8831,6 +8837,9 @@
                     "items": {
                         "$ref": "#/definitions/dto.Server"
                     }
+                },
+                "listener_id_supported": {
+                    "type": "boolean"
                 },
                 "total": {
                     "type": "integer"
@@ -9559,6 +9568,9 @@
                 "id": {
                     "type": "integer"
                 },
+                "listener_id": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -10150,6 +10162,9 @@
                     "description": "TLS protocols: the certificate source, file, self, http or dns; none configures no certificate.",
                     "type": "string"
                 },
+                "certificate_slot": {
+                    "type": "string"
+                },
                 "cipher": {
                     "description": "Shadowsocks/SSR: the Shadowsocks method or the SSR cipher.",
                     "type": "string"
@@ -10232,6 +10247,9 @@
                 },
                 "host": {
                     "description": "VLESS/VMess/Trojan transport: the Host of WebSocket, HTTPUpgrade or XHTTP.",
+                    "type": "string"
+                },
+                "listener_id": {
                     "type": "string"
                 },
                 "mode": {
@@ -10775,6 +10793,12 @@
                 "last_reported_at": {
                     "type": "integer"
                 },
+                "listener_mode": {
+                    "type": "boolean"
+                },
+                "listener_revision": {
+                    "type": "integer"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -10863,6 +10887,9 @@
             "type": "object",
             "properties": {
                 "ip": {
+                    "type": "string"
+                },
+                "listener_id": {
                     "type": "string"
                 },
                 "protocol": {
@@ -11813,6 +11840,9 @@
                 "id": {
                     "type": "integer"
                 },
+                "listener_id": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -11957,6 +11987,12 @@
                     "type": "string"
                 },
                 "id": {
+                    "type": "integer"
+                },
+                "listener_mode": {
+                    "type": "boolean"
+                },
+                "listener_revision": {
                     "type": "integer"
                 },
                 "name": {
