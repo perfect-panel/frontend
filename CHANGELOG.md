@@ -19,6 +19,12 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.0-dev.2](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-01)
+
+### 🐛 Bug Fixes / 问题修复
+
+* **user:** preserve pending orders across payment gateway returns ([9883202](https://github.com/perfect-panel/frontend/commit/988320246ccc9804d9f6f8728f2a5f3b288bee55))
+
 ## [1.25.0-dev.1](https://github.com/perfect-panel/frontend/compare/v1.24.0...v1.25.0-dev.1) (2026-12-01)
 
 ### ✨ Features / 新功能
