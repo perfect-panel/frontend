@@ -19,6 +19,16 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.0-dev.3](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.2...v1.25.0-dev.3) (2026-12-02)
+
+### ✨ Features / 新功能
+
+* **admin:** 站点配置新增「允许任意付款回跳域名」开关 ([9859b74](https://github.com/perfect-panel/frontend/commit/9859b74fb7fcf085dc7bcd9772e849ac7f189a6a))
+
+### 📚 Documentation / 文档更新
+
+* **api:** sync Swagger from backend ([2d78066](https://github.com/perfect-panel/frontend/commit/2d78066f4a165a8784bd7a8cb251efc6dd1b13d2))
+
 ## [1.25.0-dev.2](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.1...v1.25.0-dev.2) (2026-12-01)
 
 ### 🐛 Bug Fixes / 问题修复
