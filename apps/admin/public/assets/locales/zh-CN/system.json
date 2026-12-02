@@ -84,6 +84,8 @@
     "logo": "站点 Logo",
     "logoDescription": "用于在指定位置显示 Logo",
     "logoPlaceholder": "输入 Logo 的 URL，不要以 '/' 结尾",
+    "paymentReturnAnyOrigin": "允许任意付款回跳域名",
+    "paymentReturnAnyOriginDescription": "默认情况下，EPay 和 GMPay 付款的回跳地址必须使用站点域名。开启后接受任意 http(s) 来源，回跳地址的其他安全检查仍然生效。仅当用户通过未在此登记的域名访问站点时开启。",
     "siteDesc": "站点描述",
     "siteDescDescription": "用于在指定位置显示站点描述",
     "siteDescPlaceholder": "输入站点描述",

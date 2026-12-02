@@ -84,6 +84,8 @@
     "logo": "Site Logo",
     "logoDescription": "Used for displaying the logo in designated locations",
     "logoPlaceholder": "Enter the URL of the logo, without ending with '/'",
+    "paymentReturnAnyOrigin": "Allow Any Payment Return Origin",
+    "paymentReturnAnyOriginDescription": "By default, the return URL of EPay and GMPay payments must use a site domain. When enabled, any http(s) origin is accepted; other safety checks on the return URL still apply. Enable only if users open the site through domains not listed here.",
     "siteDesc": "Site Description",
     "siteDescDescription": "Used for displaying the site description in designated locations",
     "siteDescPlaceholder": "Enter site description",

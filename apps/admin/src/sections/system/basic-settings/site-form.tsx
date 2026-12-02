@@ -19,6 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@workspace/ui/components/sheet";
+import { Switch } from "@workspace/ui/components/switch";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { JSONEditor } from "@workspace/ui/composed/editor/json";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
@@ -41,6 +42,7 @@ const siteSchema = z.object({
   keywords: z.string().optional(),
   custom_html: z.string().optional(),
   host: z.string().optional(),
+  payment_return_any_origin: z.boolean().optional(),
   custom_data: z.any().optional(),
 });
 
@@ -69,13 +71,17 @@ export default function SiteConfig() {
       keywords: "",
       custom_html: "",
       host: "",
+      payment_return_any_origin: false,
       custom_data: {},
     },
   });
 
   useEffect(() => {
     if (data) {
-      form.reset(data);
+      form.reset({
+        ...data,
+        payment_return_any_origin: data.payment_return_any_origin ?? false,
+      });
     }
   }, [data, form]);
 
@@ -286,6 +292,35 @@ export default function SiteConfig() {
                       {t(
                         "site.siteDomainDescription",
                         "Domain address of the current website, e.g., used in emails"
+                      )}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="payment_return_any_origin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {t(
+                        "site.paymentReturnAnyOrigin",
+                        "Allow Any Payment Return Origin"
+                      )}
+                    </FormLabel>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        className="!mt-0 float-end"
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        "site.paymentReturnAnyOriginDescription",
+                        "By default, the return URL of EPay and GMPay payments must use a site domain. When enabled, any http(s) origin is accepted; other safety checks on the return URL still apply. Enable only if users open the site through domains not listed here."
                       )}
                     </FormDescription>
                     <FormMessage />
