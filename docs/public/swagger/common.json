@@ -11,7 +11,7 @@
     ],
     "swagger": "2.0",
     "info": {
-        "description": "HTTP API for PPanel's Hertz server. Application errors are returned in the response code and message fields.",
+        "description": "HTTP API for PPanel's Hertz server. Native application errors are returned in the response code and message fields. The v2board endpoints require Legacy.Mode=v2board and use legacy HTTP statuses and response bodies. Legacy node endpoints also require a migrated node token.",
         "title": "PPanel API",
         "contact": {},
         "version": "1.0"
@@ -1809,6 +1809,9 @@
                 "keywords": {
                     "type": "string"
                 },
+                "payment_return_any_origin": {
+                    "type": "boolean"
+                },
                 "site_desc": {
                     "type": "string"
                 },
@@ -2071,6 +2074,18 @@
             "type": "apiKey",
             "name": "X-Telegram-Bot-Api-Secret-Token",
             "in": "header"
+        },
+        "V2BoardAuthData": {
+            "description": "Session credential from legacy login or registration. A POST may also send auth_data with the request fields. This value takes precedence over the Authorization header.",
+            "type": "apiKey",
+            "name": "auth_data",
+            "in": "query"
+        },
+        "V2BoardNodeToken": {
+            "description": "Original V2Board node token configured during migration.",
+            "type": "apiKey",
+            "name": "token",
+            "in": "query"
         }
     }
 }
