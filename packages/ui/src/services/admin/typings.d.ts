@@ -198,9 +198,9 @@ the additional addresses included. */
   };
 
   type CreateNodeRequest = {
-    listener_id?: string;
     address?: string;
     enabled?: boolean;
+    listener_id?: string;
     name?: string;
     port?: number;
     protocol?: string;
@@ -256,10 +256,10 @@ reset (type 3) order applies to; required for those types. */
   };
 
   type CreateServerRequest = {
-    listener_mode?: boolean;
     address?: string;
     city?: string;
     country?: string;
+    listener_mode?: boolean;
     name?: string;
     protocols?: Protocol[];
     sort?: number;
@@ -481,8 +481,8 @@ subscription URL does not carry them, in query-string form such as
   };
 
   type FilterServerListResponse = {
-    listener_id_supported?: boolean;
     list: Server[];
+    listener_id_supported: boolean;
     total: number;
   };
 
@@ -1109,11 +1109,11 @@ subscription URL does not carry them, in query-string form such as
   };
 
   type Node = {
-    listener_id?: string;
     address: string;
     created_at: number;
     enabled: boolean;
     id: number;
+    listener_id: string;
     name: string;
     port: number;
     protocol: string;
@@ -1315,8 +1315,6 @@ it was recorded. */
   };
 
   type Protocol = {
-    certificate_slot?: string;
-    listener_id?: string;
     /** Listener compatibility: whether to accept the PROXY protocol; node inbounds do not all enable it yet. */
     accept_proxy_protocol: boolean;
     /** TLS client compatibility: allows skipping certificate verification; inbound configurations usually ignore it, and it is not a server certificate setting. */
@@ -1329,6 +1327,7 @@ it was recorded. */
     cert_dns_provider: string;
     /** TLS protocols: the certificate source, file, self, http or dns; none configures no certificate. */
     cert_mode: string;
+    certificate_slot: string;
     /** Shadowsocks/SSR: the Shadowsocks method or the SSR cipher. */
     cipher: string;
     /** QUIC protocols: TUIC's congestion control field, and the legacy alias of Naive's. */
@@ -1371,6 +1370,7 @@ it was recorded. */
     hop_ports: string;
     /** VLESS/VMess/Trojan transport: the Host of WebSocket, HTTPUpgrade or XHTTP. */
     host: string;
+    listener_id: string;
     /** Snell only: the Snell v6 mode; other protocols leave it unset. */
     mode: string;
     /** Protocol-independent capability: the multiplexing level (off, low, medium or high), for the stream protocols that support mux. */
@@ -1590,14 +1590,14 @@ it was recorded. */
   };
 
   type Server = {
-    listener_mode?: boolean;
-    listener_revision?: number;
     address: string;
     city: string;
     country: string;
     created_at: number;
     id: number;
     last_reported_at: number;
+    listener_mode: boolean;
+    listener_revision: number;
     name: string;
     protocols: Protocol[];
     sort: number;
@@ -1624,8 +1624,8 @@ it was recorded. */
   };
 
   type ServerOnlineIP = {
-    listener_id?: string;
     ip: string;
+    listener_id: string;
     protocol: string;
   };
 
@@ -1693,7 +1693,7 @@ it was recorded. */
     custom_html: string;
     host: string;
     keywords: string;
-    payment_return_any_origin?: boolean;
+    payment_return_any_origin: boolean;
     site_desc: string;
     site_logo: string;
     site_name: string;
@@ -1963,10 +1963,10 @@ it was recorded. */
   };
 
   type UpdateNodeRequest = {
-    listener_id?: string;
     address?: string;
     enabled?: boolean;
     id?: number;
+    listener_id?: string;
     name?: string;
     port?: number;
     protocol?: string;
@@ -2009,12 +2009,12 @@ it was recorded. */
   };
 
   type UpdateServerRequest = {
-    listener_mode?: boolean;
-    listener_revision?: number;
     address?: string;
     city?: string;
     country?: string;
     id?: number;
+    listener_mode?: boolean;
+    listener_revision?: number;
     name?: string;
     protocols?: Protocol[];
     sort?: number;

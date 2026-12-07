@@ -30,6 +30,7 @@ export const useGlobalStore = create<GlobalStore>((set, get) => ({
       keywords: "",
       custom_html: "",
       custom_data: "",
+      payment_return_any_origin: false,
     },
     verify: {
       turnstile_site_key: "",

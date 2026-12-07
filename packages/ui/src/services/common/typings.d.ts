@@ -264,6 +264,7 @@ on; other requests leave it empty. */
     custom_html: string;
     host: string;
     keywords: string;
+    payment_return_any_origin: boolean;
     site_desc: string;
     site_logo: string;
     site_name: string;

@@ -219,7 +219,11 @@ export default function Servers() {
         ...((listenerIdSupported || row.listener_revision) && {
           listener_mode: !!row.listener_mode,
         }),
-        protocols: (row.protocols || []).map(copyListener),
+        protocols: (row.protocols || []).map((protocol) => ({
+          ...copyListener(protocol),
+          listener_id: "",
+          certificate_slot: "",
+        })),
       };
       const [createResp, configResp] = await Promise.all([
         createServer(body),
