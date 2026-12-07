@@ -19,6 +19,12 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.25.0-dev.4](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.3...v1.25.0-dev.4) (2026-12-07)
+
+### 🐛 Bug Fixes / 问题修复
+
+* **api:** adapt generated types to synced Swagger ([c8bd8b8](https://github.com/perfect-panel/frontend/commit/c8bd8b85b9b1f1889c92a6c6ad7454f5c0107921))
+
 ## [1.25.0-dev.3](https://github.com/perfect-panel/frontend/compare/v1.25.0-dev.2...v1.25.0-dev.3) (2026-12-02)
 
 ### ✨ Features / 新功能
