@@ -31,5 +31,6 @@
   "confirmConvert": "确认转入",
   "converting": "转入中...",
   "convertSuccess": "佣金已转入赠送金额",
-  "convertFailed": "转入失败"
+  "convertFailed": "转入失败",
+  "convertAvailable": "可用佣金"
 }

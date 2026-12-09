@@ -44,7 +44,7 @@ function renderConvert(onConverted?: () => Promise<unknown>) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  render(<CommissionConvert namespace="wallet" onConverted={onConverted} />, {
+  render(<CommissionConvert onConverted={onConverted} />, {
     wrapper,
   });
 }

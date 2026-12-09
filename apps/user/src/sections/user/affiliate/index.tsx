@@ -34,8 +34,8 @@ import { CopyToClipboard } from "react-copy-to-clipboard";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Display } from "@/components/display";
-import CommissionConvert from "@/sections/user/commission-convert";
 import { useGlobalStore } from "@/stores/global";
+import CommissionConvert from "./commission-convert";
 
 export default function Affiliate() {
   const { t } = useTranslation("affiliate");
@@ -116,7 +116,7 @@ export default function Affiliate() {
               </span>
             </div>
             <div className="flex gap-2">
-              <CommissionConvert namespace="affiliate" onConverted={refetch} />
+              <CommissionConvert onConverted={refetch} />
               <Dialog onOpenChange={setWithdrawOpen} open={withdrawOpen}>
                 <DialogTrigger asChild>
                   <Button disabled={availableCommission <= 0}>

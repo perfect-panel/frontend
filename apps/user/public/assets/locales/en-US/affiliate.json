@@ -31,5 +31,6 @@
   "confirmConvert": "Confirm Conversion",
   "converting": "Converting...",
   "convertSuccess": "Commission converted to gift credit",
-  "convertFailed": "Conversion failed"
+  "convertFailed": "Conversion failed",
+  "convertAvailable": "Available Commission"
 }

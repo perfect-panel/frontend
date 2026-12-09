@@ -21,19 +21,13 @@ import { Display } from "@/components/display";
 import { useGlobalStore } from "@/stores/global";
 
 interface CommissionConvertProps {
-  namespace: "affiliate" | "wallet";
   onConverted?: () => Promise<unknown>;
-  size?: "default" | "sm";
-  variant?: "default" | "secondary" | "outline";
 }
 
 export default function CommissionConvert({
-  namespace,
   onConverted,
-  size = "default",
-  variant = "outline",
 }: Readonly<CommissionConvertProps>) {
-  const { t } = useTranslation(namespace);
+  const { t } = useTranslation("affiliate");
   const { user, getUserInfo } = useGlobalStore();
   const available = user?.commission ?? 0;
   const [open, setOpen] = useState(false);
@@ -78,7 +72,7 @@ export default function CommissionConvert({
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger asChild>
-        <Button disabled={available <= 0} size={size} variant={variant}>
+        <Button disabled={available <= 0} variant="outline">
           {t("convertToGift", "Convert to Gift Credit")}
         </Button>
       </DialogTrigger>
@@ -108,7 +102,7 @@ export default function CommissionConvert({
               value={amount}
             />
             <p className="text-muted-foreground text-sm">
-              {t("availableCommission", "Available Commission")}:{" "}
+              {t("convertAvailable", "Available Commission")}:{" "}
               <Display type="currency" value={available} />
             </p>
           </div>
