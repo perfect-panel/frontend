@@ -73,5 +73,6 @@
     "unsubscribe": "取消订阅",
     "unsubscribeDescription": "请注意：如果您现在取消订阅，订阅的剩余价值将退还到您的账户余额中，可用于您下次的订阅购买或续订。"
   },
-  "Year": "年"
+  "Year": "年",
+  "balanceInsufficient": "余额不足"
 }

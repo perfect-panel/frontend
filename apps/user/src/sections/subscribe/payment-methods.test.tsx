@@ -8,6 +8,11 @@ import PaymentMethods from "./payment-methods";
 
 const mocks = vi.hoisted(() => ({
   methods: vi.fn(),
+  balance: 0,
+}));
+
+vi.mock("@/stores/global", () => ({
+  useGlobalStore: () => ({ user: { balance: mocks.balance } }),
 }));
 
 vi.mock("@workspace/ui/services/user/user", () => ({
@@ -24,6 +29,7 @@ const epay = { id: 1, name: "Alipay", icon: "" };
 function renderMethods(props: {
   value: number;
   free?: boolean;
+  due?: number;
   onChange: (value: number) => void;
 }) {
   const client = new QueryClient({
@@ -38,6 +44,7 @@ function renderMethods(props: {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mocks.balance = 0;
 });
 
 describe("PaymentMethods", () => {
@@ -74,6 +81,46 @@ describe("PaymentMethods", () => {
 
     expect(await screen.findByText("Alipay")).toBeTruthy();
     expect(screen.getByText("Balance")).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("disables the balance and moves off it when it cannot pay the order", async () => {
+    mocks.balance = 500;
+    mocks.methods.mockResolvedValue({
+      data: { data: { list: [balance, epay] } },
+    });
+    const onChange = vi.fn();
+
+    renderMethods({ value: -1, due: 1000, onChange });
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(1));
+    expect(screen.getByText("Insufficient balance")).toBeTruthy();
+    expect((document.getElementById("-1") as HTMLButtonElement).disabled).toBe(
+      true
+    );
+  });
+
+  it("keeps the balance when it covers the order", async () => {
+    mocks.balance = 1000;
+    mocks.methods.mockResolvedValue({
+      data: { data: { list: [balance, epay] } },
+    });
+    const onChange = vi.fn();
+
+    renderMethods({ value: -1, due: 1000, onChange });
+
+    await screen.findByText("Alipay");
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByText("Insufficient balance")).toBeNull();
+  });
+
+  it("stays on the balance when no other method is offered", async () => {
+    mocks.methods.mockResolvedValue({ data: { data: { list: [balance] } } });
+    const onChange = vi.fn();
+
+    renderMethods({ value: -1, due: 1000, onChange });
+
+    await screen.findByText("Insufficient balance");
     expect(onChange).not.toHaveBeenCalled();
   });
 });
