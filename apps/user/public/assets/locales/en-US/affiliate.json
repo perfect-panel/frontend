@@ -21,5 +21,15 @@
   "withdrawFailed": "Failed to submit withdrawal request",
   "withdrawInfo": "Withdrawal Info",
   "withdrawInfoPlaceholder": "Enter payment account or withdrawal instructions",
-  "withdrawSuccess": "Withdrawal request submitted"
+  "withdrawSuccess": "Withdrawal request submitted",
+  "convertToGift": "Convert to Gift Credit",
+  "convertTitle": "Convert Commission to Gift Credit",
+  "convertDescription": "Converted commission is credited to your gift balance at once and is applied automatically when you place an order. Gift credit cannot be withdrawn, and the conversion cannot be undone.",
+  "convertAmount": "Conversion Amount",
+  "invalidConvertAmount": "Please enter a valid amount",
+  "convertAmountExceeds": "Amount exceeds available commission",
+  "confirmConvert": "Confirm Conversion",
+  "converting": "Converting...",
+  "convertSuccess": "Commission converted to gift credit",
+  "convertFailed": "Conversion failed"
 }

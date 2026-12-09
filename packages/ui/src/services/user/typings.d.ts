@@ -81,6 +81,17 @@ declare namespace API {
     user_id: number;
   };
 
+  type CommissionConvertRequest = {
+    amount: number;
+  };
+
+  type CommissionConvertResponse = {
+    amount: number;
+    commission: number;
+    convert_no: string;
+    gift_amount: number;
+  };
+
   type CommissionWithdrawRequest = {
     amount: number;
     content: string;

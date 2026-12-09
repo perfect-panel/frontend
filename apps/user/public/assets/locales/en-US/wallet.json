@@ -30,5 +30,16 @@
     "335": "Admin Adjust",
     "341": "Increase",
     "342": "Reduce"
-  }
+  },
+  "convertToGift": "Convert to Gift Credit",
+  "convertTitle": "Convert Commission to Gift Credit",
+  "convertDescription": "Converted commission is credited to your gift balance at once and is applied automatically when you place an order. Gift credit cannot be withdrawn, and the conversion cannot be undone.",
+  "convertAmount": "Conversion Amount",
+  "invalidConvertAmount": "Please enter a valid amount",
+  "convertAmountExceeds": "Amount exceeds available commission",
+  "confirmConvert": "Confirm Conversion",
+  "converting": "Converting...",
+  "convertSuccess": "Commission converted to gift credit",
+  "convertFailed": "Conversion failed",
+  "availableCommission": "Available Commission"
 }

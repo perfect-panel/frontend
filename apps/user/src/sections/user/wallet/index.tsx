@@ -11,6 +11,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Display } from "@/components/display";
 import Recharge from "@/sections/subscribe/recharge";
+import CommissionConvert from "@/sections/user/commission-convert";
 import { useGlobalStore } from "@/stores/global";
 
 export default function Wallet() {
@@ -85,9 +86,12 @@ export default function Wallet() {
               <p className="font-medium text-secondary-foreground text-sm opacity-80">
                 {t("commission", "Commission")}
               </p>
-              <p className="font-bold text-2xl text-secondary-foreground">
-                <Display type="currency" value={user?.commission} />
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-bold text-2xl text-secondary-foreground">
+                  <Display type="currency" value={user?.commission} />
+                </p>
+                <CommissionConvert namespace="wallet" size="sm" />
+              </div>
             </div>
           </div>
         </CardContent>

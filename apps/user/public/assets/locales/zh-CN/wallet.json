@@ -30,5 +30,16 @@
     "335": "管理员调整",
     "341": "增加",
     "342": "减少"
-  }
+  },
+  "convertToGift": "转入赠送金额",
+  "convertTitle": "佣金转入赠送金额",
+  "convertDescription": "转入后立即计入赠送金额，下单时自动抵扣。赠送金额不可提现，转入后不可撤销。",
+  "convertAmount": "转入金额",
+  "invalidConvertAmount": "请输入有效金额",
+  "convertAmountExceeds": "金额超过可用佣金",
+  "confirmConvert": "确认转入",
+  "converting": "转入中...",
+  "convertSuccess": "佣金已转入赠送金额",
+  "convertFailed": "转入失败",
+  "availableCommission": "可用佣金"
 }
