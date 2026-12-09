@@ -17,12 +17,14 @@ interface PaymentMethodsProps {
   onChange: (value: number) => void;
   onAvailableMethodsChange?: (count: number) => void;
   balance?: boolean;
+  free?: boolean;
 }
 
 const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   value,
   onChange,
   balance = true,
+  free = false,
   onAvailableMethodsChange,
 }) => {
   const { t } = useTranslation("subscribe");
@@ -35,6 +37,12 @@ const PaymentMethods: React.FC<PaymentMethodsProps> = ({
       return balance ? list : list.filter((item) => item.id !== -1);
     },
   });
+
+  const settlesWithBalance = free && !!data?.some((m) => m.id === -1);
+
+  useEffect(() => {
+    if (settlesWithBalance && value !== -1) onChange(-1);
+  }, [settlesWithBalance, value, onChange]);
 
   // Only set a default when the current value is not a valid option.
   // This avoids resetting the user's selection on refetch (common on mobile).
@@ -51,6 +59,8 @@ const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   useEffect(() => {
     onAvailableMethodsChange?.(data?.length ?? 0);
   }, [data, onAvailableMethodsChange]);
+
+  if (settlesWithBalance) return null;
 
   return (
     <>

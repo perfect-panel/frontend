@@ -161,6 +161,7 @@ export default function Purchase({
                 onChange={(value) => handleChange("coupon", value)}
               />
               <PaymentMethods
+                free={order?.amount === 0}
                 onChange={(value) => {
                   handleChange("payment", value);
                 }}
