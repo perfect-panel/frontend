@@ -1,4 +1,5 @@
 {
+  "balanceInsufficient": "Insufficient balance",
   "balanceRecharge": "Balance Recharge",
   "billing": {
     "billingTitle": "Product Billing",
@@ -73,6 +74,5 @@
     "unsubscribe": "Unsubscribe",
     "unsubscribeDescription": "Please note: If you unsubscribe now, the remaining value of the subscription will be refunded to your account balance, which can be used for your next subscription purchase or renewal."
   },
-  "Year": "Year",
-  "balanceInsufficient": "Insufficient balance"
+  "Year": "Year"
 }
