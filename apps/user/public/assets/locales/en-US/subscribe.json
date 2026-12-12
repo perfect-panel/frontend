@@ -74,5 +74,9 @@
     "unsubscribe": "Unsubscribe",
     "unsubscribeDescription": "Please note: If you unsubscribe now, the remaining value of the subscription will be refunded to your account balance, which can be used for your next subscription purchase or renewal."
   },
-  "Year": "Year"
+  "Year": "Year",
+  "commissionDeductHint": "Available commission",
+  "commissionDeduct": "Use commission",
+  "commissionDeductNote": "Converted to gift credit, which cannot be withdrawn.",
+  "commissionDeductFailed": "Conversion failed"
 }

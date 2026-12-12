@@ -575,6 +575,26 @@ export async function getV1PublicUserBindTelegram(options?: {
   );
 }
 
+/** Convert commission to gift credit POST /v1/public/user/commission_convert */
+export async function postV1PublicUserCommissionConvert(
+  body: API.CommissionConvertRequest,
+  options?: { [key: string]: any }
+) {
+  return request<
+    API.ResponseSuccessBean & { data?: API.CommissionConvertResponse }
+  >(
+    `${import.meta.env.VITE_API_PREFIX || ""}/v1/public/user/commission_convert`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** Query User Commission Log GET /v1/public/user/commission_log */
 export async function getV1PublicUserCommissionLog(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)

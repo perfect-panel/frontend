@@ -19,6 +19,7 @@ import {
 import { LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
+import CommissionDeduct from "@/sections/subscribe/commission-deduct";
 import CouponInput from "@/sections/subscribe/coupon-input";
 import DurationSelector from "@/sections/subscribe/duration-selector";
 import PaymentMethods from "@/sections/subscribe/payment-methods";
@@ -166,6 +167,7 @@ export default function Renewal({
                 coupon={params.coupon}
                 onChange={(value) => handleChange("coupon", value)}
               />
+              <CommissionDeduct order={order} />
               <PaymentMethods
                 due={
                   order

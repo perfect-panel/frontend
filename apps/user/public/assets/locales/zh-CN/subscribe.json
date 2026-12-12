@@ -74,5 +74,9 @@
     "unsubscribe": "取消订阅",
     "unsubscribeDescription": "请注意：如果您现在取消订阅，订阅的剩余价值将退还到您的账户余额中，可用于您下次的订阅购买或续订。"
   },
-  "Year": "年"
+  "Year": "年",
+  "commissionDeductHint": "可用佣金",
+  "commissionDeduct": "用佣金抵扣",
+  "commissionDeductNote": "将转为赠送金额，不可提现。",
+  "commissionDeductFailed": "抵扣失败"
 }

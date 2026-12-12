@@ -35,6 +35,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Display } from "@/components/display";
 import { useGlobalStore } from "@/stores/global";
+import CommissionConvert from "./commission-convert";
 
 export default function Affiliate() {
   const { t } = useTranslation("affiliate");
@@ -114,73 +115,85 @@ export default function Affiliate() {
                 %)
               </span>
             </div>
-            <Dialog onOpenChange={setWithdrawOpen} open={withdrawOpen}>
-              <DialogTrigger asChild>
-                <Button disabled={availableCommission <= 0}>
-                  {t("withdraw", "Withdraw")}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <form onSubmit={handleWithdraw}>
-                  <DialogHeader>
-                    <DialogTitle>
-                      {t("withdrawCommission", "Withdraw Commission")}
-                    </DialogTitle>
-                    <DialogDescription>
-                      {t(
-                        "withdrawDescription",
-                        "Submit a commission withdrawal request for admin review."
-                      )}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid gap-2">
-                      <label className="font-medium text-sm" htmlFor="amount">
-                        {t("withdrawAmount", "Withdrawal Amount")}
-                      </label>
-                      <Input
-                        id="amount"
-                        min="0"
-                        onChange={(event) =>
-                          setWithdrawAmount(event.target.value)
-                        }
-                        placeholder={t("withdrawAmount", "Withdrawal Amount")}
-                        step="0.01"
-                        type="number"
-                        value={withdrawAmount}
-                      />
-                      <p className="text-muted-foreground text-sm">
-                        {t("availableCommission", "Available Commission")}:{" "}
-                        <Display type="currency" value={availableCommission} />
-                      </p>
-                    </div>
-                    <div className="grid gap-2">
-                      <label className="font-medium text-sm" htmlFor="content">
-                        {t("withdrawInfo", "Withdrawal Info")}
-                      </label>
-                      <Textarea
-                        id="content"
-                        onChange={(event) =>
-                          setWithdrawContent(event.target.value)
-                        }
-                        placeholder={t(
-                          "withdrawInfoPlaceholder",
-                          "Enter payment account or withdrawal instructions"
+            <div className="flex gap-2">
+              <CommissionConvert onConverted={refetch} />
+              <Dialog onOpenChange={setWithdrawOpen} open={withdrawOpen}>
+                <DialogTrigger asChild>
+                  <Button disabled={availableCommission <= 0}>
+                    {t("withdraw", "Withdraw")}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <form onSubmit={handleWithdraw}>
+                    <DialogHeader>
+                      <DialogTitle>
+                        {t("withdrawCommission", "Withdraw Commission")}
+                      </DialogTitle>
+                      <DialogDescription>
+                        {t(
+                          "withdrawDescription",
+                          "Submit a commission withdrawal request for admin review."
                         )}
-                        value={withdrawContent}
-                      />
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <label className="font-medium text-sm" htmlFor="amount">
+                          {t("withdrawAmount", "Withdrawal Amount")}
+                        </label>
+                        <Input
+                          id="amount"
+                          min="0"
+                          onChange={(event) =>
+                            setWithdrawAmount(event.target.value)
+                          }
+                          placeholder={t("withdrawAmount", "Withdrawal Amount")}
+                          step="0.01"
+                          type="number"
+                          value={withdrawAmount}
+                        />
+                        <p className="text-muted-foreground text-sm">
+                          {t("availableCommission", "Available Commission")}:{" "}
+                          <Display
+                            type="currency"
+                            value={availableCommission}
+                          />
+                        </p>
+                      </div>
+                      <div className="grid gap-2">
+                        <label
+                          className="font-medium text-sm"
+                          htmlFor="content"
+                        >
+                          {t("withdrawInfo", "Withdrawal Info")}
+                        </label>
+                        <Textarea
+                          id="content"
+                          onChange={(event) =>
+                            setWithdrawContent(event.target.value)
+                          }
+                          placeholder={t(
+                            "withdrawInfoPlaceholder",
+                            "Enter payment account or withdrawal instructions"
+                          )}
+                          value={withdrawContent}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <DialogFooter>
-                    <Button disabled={withdrawMutation.isPending} type="submit">
-                      {withdrawMutation.isPending
-                        ? t("submitting", "Submitting...")
-                        : t("submitWithdraw", "Submit Withdrawal")}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
+                    <DialogFooter>
+                      <Button
+                        disabled={withdrawMutation.isPending}
+                        type="submit"
+                      >
+                        {withdrawMutation.isPending
+                          ? t("submitting", "Submitting...")
+                          : t("submitWithdraw", "Submit Withdrawal")}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </CardContent>
       </Card>
