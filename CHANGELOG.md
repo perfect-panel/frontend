@@ -19,6 +19,28 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.26.0-dev.1](https://github.com/perfect-panel/frontend/compare/v1.25.1...v1.26.0-dev.1) (2026-12-12)
+
+### ✨ Features / 新功能
+
+* **admin:** 站点配置新增「允许任意付款回跳域名」开关 ([9859b74](https://github.com/perfect-panel/frontend/commit/9859b74fb7fcf085dc7bcd9772e849ac7f189a6a))
+* **user:** 佣金可自助转入赠送金额 ([f8d7c3d](https://github.com/perfect-panel/frontend/commit/f8d7c3d1cf9f765ba84fe23a3f2a978ca27afb3b))
+
+### 🐛 Bug Fixes / 问题修复
+
+* **api:** adapt generated types to synced Swagger ([c8bd8b8](https://github.com/perfect-panel/frontend/commit/c8bd8b85b9b1f1889c92a6c6ad7454f5c0107921))
+* **user:** 余额不足以支付订单时禁用余额支付 ([3e1ec71](https://github.com/perfect-panel/frontend/commit/3e1ec715c233341ef75b09e463741890d188dc84))
+* **user:** 订单金额为 0 时自动用余额结算并隐藏支付方式 ([6c76c89](https://github.com/perfect-panel/frontend/commit/6c76c89737d1aae2a4605a6f4c51ac411473a840))
+
+### 📚 Documentation / 文档更新
+
+* **api:** sync Swagger from backend ([4aaa819](https://github.com/perfect-panel/frontend/commit/4aaa819af71229eada09215e73a63cb0d2c219b1))
+
+### 🔧 Chores / 其他变更
+
+* **release:** Release 1.25.0-dev.3 / 发布版本 1.25.0-dev.3 [skip ci] ([91ea977](https://github.com/perfect-panel/frontend/commit/91ea9773c66b97df683c8846dd1a1a9626a188f0))
+* **release:** Release 1.25.0-dev.4 / 发布版本 1.25.0-dev.4 [skip ci] ([92f0e2c](https://github.com/perfect-panel/frontend/commit/92f0e2ca02a2e555fb87ef796e996f4a38f448ae))
+
 ## [1.25.1](https://github.com/perfect-panel/frontend/compare/v1.25.0...v1.25.1) (2026-12-01)
 
 ### 🐛 Bug Fixes / 问题修复
