@@ -167,6 +167,12 @@ export default function Renewal({
                 onChange={(value) => handleChange("coupon", value)}
               />
               <PaymentMethods
+                due={
+                  order
+                    ? (order.amount ?? 0) - (order.fee_amount ?? 0)
+                    : undefined
+                }
+                free={order?.amount === 0}
                 onChange={(value) => {
                   handleChange("payment", value);
                 }}

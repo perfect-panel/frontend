@@ -1,4 +1,5 @@
 {
+  "balanceInsufficient": "Insufficient balance",
   "balanceRecharge": "Balance Recharge",
   "billing": {
     "billingTitle": "Product Billing",
