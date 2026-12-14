@@ -19,6 +19,12 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.26.0-dev.2](https://github.com/perfect-panel/frontend/compare/v1.26.0-dev.1...v1.26.0-dev.2) (2026-12-14)
+
+### 🐛 Bug Fixes / 问题修复
+
+* **ui:** 支持文档中的 ClashBox 一键导入链接 ([7645a6b](https://github.com/perfect-panel/frontend/commit/7645a6b7fc8be280872ad00191f3dab265eb92a1))
+
 ## [1.26.0-dev.1](https://github.com/perfect-panel/frontend/compare/v1.25.1...v1.26.0-dev.1) (2026-12-12)
 
 ### ✨ Features / 新功能
