@@ -4,7 +4,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { type Components, defaultUrlTransform } from "react-markdown";
 
 const APP_DEEPLINK_SCHEME =
-  /^(clash|clashmeta|shadowrocket|surge|surge3|sing-box|stash|loon|surfboard|hiddify|egern|v2rayng|quantumult-x):/i;
+  /^(clash|clashbox|clashmeta|shadowrocket|surge|surge3|sing-box|stash|loon|surfboard|hiddify|egern|v2rayng|quantumult-x):/i;
 
 // react-markdown strips unknown URL schemes by default, which would break the
 // client one-click-import deep links. Everything else keeps the default
