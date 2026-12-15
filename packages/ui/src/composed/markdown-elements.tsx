@@ -6,11 +6,16 @@ import { type Components, defaultUrlTransform } from "react-markdown";
 const APP_DEEPLINK_SCHEME =
   /^(clash|clashbox|clashmeta|shadowrocket|surge|surge3|sing-box|stash|loon|surfboard|hiddify|egern|v2rayng|quantumult-x):/i;
 
+const APP_CONFIG_IMPORT =
+  /^(?:mihomo|clash-verge|flclash|karing|solaris):\/\/install-config\?/i;
+
 // react-markdown strips unknown URL schemes by default, which would break the
 // client one-click-import deep links. Everything else keeps the default
 // sanitization.
 export function appUrlTransform(url: string): string {
-  return APP_DEEPLINK_SCHEME.test(url) ? url : defaultUrlTransform(url);
+  return APP_DEEPLINK_SCHEME.test(url) || APP_CONFIG_IMPORT.test(url)
+    ? url
+    : defaultUrlTransform(url);
 }
 
 export const markdownComponents: Components = {
