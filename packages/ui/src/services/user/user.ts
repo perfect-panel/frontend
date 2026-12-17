@@ -583,7 +583,9 @@ export async function postV1PublicUserCommissionConvert(
   return request<
     API.ResponseSuccessBean & { data?: API.CommissionConvertResponse }
   >(
-    `${import.meta.env.VITE_API_PREFIX || ""}/v1/public/user/commission_convert`,
+    `${
+      import.meta.env.VITE_API_PREFIX || ""
+    }/v1/public/user/commission_convert`,
     {
       method: "POST",
       headers: {

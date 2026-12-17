@@ -64,6 +64,17 @@ declare namespace API {
     orderNo: string;
   };
 
+  type CommissionConvertRequest = {
+    amount: number;
+  };
+
+  type CommissionConvertResponse = {
+    amount: number;
+    commission: number;
+    convert_no: string;
+    gift_amount: number;
+  };
+
   type CommissionLog = {
     actor_id: number;
     amount: number;
@@ -79,17 +90,6 @@ declare namespace API {
     type: number;
     user_agent: string;
     user_id: number;
-  };
-
-  type CommissionConvertRequest = {
-    amount: number;
-  };
-
-  type CommissionConvertResponse = {
-    amount: number;
-    commission: number;
-    convert_no: string;
-    gift_amount: number;
   };
 
   type CommissionWithdrawRequest = {
