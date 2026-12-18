@@ -19,6 +19,16 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
+## [1.26.0-dev.4](https://github.com/perfect-panel/frontend/compare/v1.26.0-dev.3...v1.26.0-dev.4) (2026-12-18)
+
+### ✨ Features / 新功能
+
+* **user:** 注册时隐藏已预填的邀请码输入框 ([83b20d8](https://github.com/perfect-panel/frontend/commit/83b20d8156a2f9acdc1886935de08698dfc53fbc))
+
+### 🔧 Chores / 其他变更
+
+* **api:** regenerate user services from synced Swagger ([75a4785](https://github.com/perfect-panel/frontend/commit/75a4785c46ea5ac43c3e3c6686da997a2839649b))
+
 ## [1.26.0-dev.3](https://github.com/perfect-panel/frontend/compare/v1.26.0-dev.2...v1.26.0-dev.3) (2026-12-16)
 
 ### 🐛 Bug Fixes / 问题修复
