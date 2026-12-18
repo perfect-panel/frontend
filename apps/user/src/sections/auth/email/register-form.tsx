@@ -197,26 +197,28 @@ export default function RegisterForm({
                 )}
               />
             )}
-            <FormField
-              control={form.control}
-              name="invite"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Input
-                      disabled={loading || !!localStorage.getItem("invite")}
-                      placeholder={t(
-                        "register.invite",
-                        "Invitation Code (Optional)"
-                      )}
-                      {...field}
-                      value={field.value || ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!form.formState.defaultValues?.invite && (
+              <FormField
+                control={form.control}
+                name="invite"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        disabled={loading}
+                        placeholder={t(
+                          "register.invite",
+                          "Invitation Code (Optional)"
+                        )}
+                        {...field}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             {verify.enable_register_verify && (
               <FormField
                 control={form.control}
