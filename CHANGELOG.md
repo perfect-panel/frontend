@@ -19,15 +19,33 @@ This document records all notable changes to ShadCN Admin.
 ---
 
 
-## [1.26.0-dev.4](https://github.com/perfect-panel/frontend/compare/v1.26.0-dev.3...v1.26.0-dev.4) (2026-12-18)
+## [1.26.0](https://github.com/perfect-panel/frontend/compare/v1.25.1...v1.26.0) (2026-12-17)
 
 ### ✨ Features / 新功能
 
-* **user:** 注册时隐藏已预填的邀请码输入框 ([83b20d8](https://github.com/perfect-panel/frontend/commit/83b20d8156a2f9acdc1886935de08698dfc53fbc))
+* **admin:** 站点配置新增「允许任意付款回跳域名」开关 ([9859b74](https://github.com/perfect-panel/frontend/commit/9859b74fb7fcf085dc7bcd9772e849ac7f189a6a))
+* **user:** 佣金可自助转入赠送金额 ([f8d7c3d](https://github.com/perfect-panel/frontend/commit/f8d7c3d1cf9f765ba84fe23a3f2a978ca27afb3b))
+
+### 🐛 Bug Fixes / 问题修复
+
+* **api:** adapt generated types to synced Swagger ([c8bd8b8](https://github.com/perfect-panel/frontend/commit/c8bd8b85b9b1f1889c92a6c6ad7454f5c0107921))
+* **ui:** 支持文档中 Clash Party 等五款客户端的订阅导入链接 ([6b1fe75](https://github.com/perfect-panel/frontend/commit/6b1fe75ae3aa6bce320adc299c8213b43d24b3c0))
+* **ui:** 支持文档中的 ClashBox 一键导入链接 ([7645a6b](https://github.com/perfect-panel/frontend/commit/7645a6b7fc8be280872ad00191f3dab265eb92a1))
+* **user:** 余额不足以支付订单时禁用余额支付 ([3e1ec71](https://github.com/perfect-panel/frontend/commit/3e1ec715c233341ef75b09e463741890d188dc84))
+* **user:** 订单金额为 0 时自动用余额结算并隐藏支付方式 ([6c76c89](https://github.com/perfect-panel/frontend/commit/6c76c89737d1aae2a4605a6f4c51ac411473a840))
+
+### 📚 Documentation / 文档更新
+
+* **api:** sync Swagger from backend ([b3f9137](https://github.com/perfect-panel/frontend/commit/b3f9137d38840c68e9b6c2416dc768269015f7ad))
+* **api:** sync Swagger from backend ([4aaa819](https://github.com/perfect-panel/frontend/commit/4aaa819af71229eada09215e73a63cb0d2c219b1))
 
 ### 🔧 Chores / 其他变更
 
-* **api:** regenerate user services from synced Swagger ([75a4785](https://github.com/perfect-panel/frontend/commit/75a4785c46ea5ac43c3e3c6686da997a2839649b))
+* **release:** Release 1.25.0-dev.3 / 发布版本 1.25.0-dev.3 [skip ci] ([91ea977](https://github.com/perfect-panel/frontend/commit/91ea9773c66b97df683c8846dd1a1a9626a188f0))
+* **release:** Release 1.25.0-dev.4 / 发布版本 1.25.0-dev.4 [skip ci] ([92f0e2c](https://github.com/perfect-panel/frontend/commit/92f0e2ca02a2e555fb87ef796e996f4a38f448ae))
+* **release:** Release 1.26.0-dev.1 / 发布版本 1.26.0-dev.1 [skip ci] ([9ec4eac](https://github.com/perfect-panel/frontend/commit/9ec4eacd88b0efe1a49a1f138884f0e5e5e661ab))
+* **release:** Release 1.26.0-dev.2 / 发布版本 1.26.0-dev.2 [skip ci] ([2cb6970](https://github.com/perfect-panel/frontend/commit/2cb6970ea595665a76d0b88a71ddb29c39d752ce))
+* **release:** Release 1.26.0-dev.3 / 发布版本 1.26.0-dev.3 [skip ci] ([32d122b](https://github.com/perfect-panel/frontend/commit/32d122bae2f1d1386215839e1dbb8316c570bdff))
 
 ## [1.26.0-dev.3](https://github.com/perfect-panel/frontend/compare/v1.26.0-dev.2...v1.26.0-dev.3) (2026-12-16)
 
