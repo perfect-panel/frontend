@@ -46,7 +46,7 @@ import {
 } from "@workspace/ui/utils/unit-conversions";
 import { CreditCard, Server, Settings } from "lucide-react";
 import { assign, shake } from "radash";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -80,6 +80,12 @@ const defaultValues = {
   show_original_price: false,
   deduction_mode: "auto",
 };
+
+// The subscription API returns decimal strings, but node checkboxes use numbers.
+// Leave invalid IDs for validation instead of silently dropping a node on save.
+function normalizeNodeId(id: unknown) {
+  return typeof id === "string" && /^\d+$/.test(id) ? Number(id) : id;
+}
 
 export default function SubscribeForm<T extends Record<string, any>>({
   onSubmit,
@@ -116,7 +122,7 @@ export default function SubscribeForm<T extends Record<string, any>>({
     quota: z.number().optional(),
     language: z.string().optional(),
     node_tags: z.array(z.string()).optional(),
-    nodes: z.array(z.number()).optional(),
+    nodes: z.array(z.number().int().positive()).optional(),
     deduction_ratio: z.number().optional(),
     allow_deduction: z.boolean().optional(),
     reset_cycle: z.number().optional(),
@@ -124,12 +130,20 @@ export default function SubscribeForm<T extends Record<string, any>>({
     show_original_price: z.boolean().optional(),
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: assign(
+  const initialFormValues = useMemo(() => {
+    const values = assign(
       defaultValues,
       shake(initialValues, (value) => value === null) as Record<string, any>
-    ),
+    );
+    if (Array.isArray(values.nodes)) {
+      values.nodes = [...new Set(values.nodes.map(normalizeNodeId))];
+    }
+    return values;
+  }, [initialValues]);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: initialFormValues,
   });
 
   const debouncedCalculateDiscount = useCallback(
@@ -234,17 +248,12 @@ export default function SubscribeForm<T extends Record<string, any>>({
   );
 
   useEffect(() => {
-    form?.reset(
-      assign(
-        defaultValues,
-        shake(initialValues, (value) => value === null) as Record<string, any>
-      )
-    );
+    form.reset(initialFormValues);
     const discount = form.getValues("discount") || [];
     if (discount.length > 0) {
       debouncedCalculateDiscount(discount, "discount");
     }
-  }, [form, initialValues, open]);
+  }, [form, initialFormValues, open]);
 
   useEffect(
     () => () => {
@@ -997,6 +1006,7 @@ export default function SubscribeForm<T extends Record<string, any>>({
                                     key={item.id}
                                   >
                                     <Checkbox
+                                      aria-label={item.name}
                                       checked={value.includes(item.id!)}
                                       onCheckedChange={(checked) =>
                                         checked
@@ -1057,10 +1067,12 @@ export default function SubscribeForm<T extends Record<string, any>>({
                 const formattedKey = key.replace(/_([a-z])/g, (_, letter) =>
                   letter.toUpperCase()
                 );
-                const error = (errors as any)[key];
-                toast.error(
-                  `${t(`form.${formattedKey}`)} is ${error?.message}`
-                );
+                const error = errors[key as keyof typeof errors];
+                const message = Array.isArray(error)
+                  ? error.find((entry) => entry?.message)?.message
+                  : error?.message;
+                const label = t(`form.${formattedKey}`);
+                toast.error(message ? `${label} — ${message}` : label);
                 return false;
               }
             })}
