@@ -91,14 +91,14 @@ const PaymentMethods: React.FC<PaymentMethodsProps> = ({
           return (
             <div className="relative" key={item.id}>
               <RadioGroupItem
-                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed disabled:opacity-0"
                 disabled={short}
                 id={String(item.id)}
                 value={String(item.id)}
               />
               <Label
                 className={cn(
-                  "flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover py-2 text-popover-foreground hover:bg-accent hover:text-accent-foreground",
+                  "flex h-full flex-col items-center justify-start rounded-md border-2 border-muted bg-popover py-2 text-popover-foreground hover:bg-accent hover:text-accent-foreground",
                   String(value) === String(item.id)
                     ? "border-primary bg-primary/10 text-foreground"
                     : "",
@@ -114,12 +114,13 @@ const PaymentMethods: React.FC<PaymentMethodsProps> = ({
                     width={48}
                   />
                 </div>
-                <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap text-center">
-                  {item.name}
-                </span>
-                {short && (
-                  <span className="text-muted-foreground text-xs">
+                {short ? (
+                  <span className="wrap-anywhere w-full text-center">
                     {t("balanceInsufficient", "Insufficient balance")}
+                  </span>
+                ) : (
+                  <span className="w-full truncate text-center">
+                    {item.name}
                   </span>
                 )}
               </Label>
