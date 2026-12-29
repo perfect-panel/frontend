@@ -95,6 +95,7 @@ describe("PaymentMethods", () => {
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(1));
     expect(screen.getByText("Insufficient balance")).toBeTruthy();
+    expect(screen.queryByText("Balance")).toBeNull();
     expect((document.getElementById("-1") as HTMLButtonElement).disabled).toBe(
       true
     );
@@ -112,6 +113,7 @@ describe("PaymentMethods", () => {
     await screen.findByText("Alipay");
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByText("Insufficient balance")).toBeNull();
+    expect(screen.getByText("Balance")).toBeTruthy();
   });
 
   it("stays on the balance when no other method is offered", async () => {
